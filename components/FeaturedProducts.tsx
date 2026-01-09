@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { ExternalLink, ArrowRight } from "lucide-react";
 
 const products = [
@@ -20,63 +20,40 @@ const products = [
   },
 ];
 
-function TiltProductCard({ product, index, isInView }: { product: typeof products[0], index: number, isInView: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const mouseXSpring = useSpring(x, { stiffness: 500, damping: 100 });
-  const mouseYSpring = useSpring(y, { stiffness: 500, damping: 100 });
-
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["7.5deg", "-7.5deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-7.5deg", "7.5deg"]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-
-    const rect = ref.current.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    const xPct = mouseX / width - 0.5;
-    const yPct = mouseY / height - 0.5;
-    x.set(xPct);
-    y.set(yPct);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-    setIsHovered(false);
-  };
+export default function FeaturedProducts() {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <motion.div
-      ref={ref}
-      className="group relative"
-      initial={{ opacity: 0, y: 50, scale: 0.95 }}
-      animate={
-        isInView
-          ? { opacity: 1, y: 0, scale: 1 }
-          : { opacity: 0, y: 50, scale: 0.95 }
-      }
-      transition={{
-        delay: index * 0.2,
-        duration: 0.8,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-      }}
-    >
+    <section id="work" className="py-32 bg-gradient-to-b from-white to-charcoal/5 relative">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <motion.h2
+          className="text-6xl md:text-7xl font-bold text-charcoal mb-20 text-center"
+          initial={{ opacity: 0, y: 50 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+        >
+          Digital Products We Built.
+        </motion.h2>
+
+        <div ref={ref} className="grid md:grid-cols-2 gap-12">
+          {products.map((product, index) => (
+            <motion.div
+              key={index}
+              className="group relative"
+              initial={{ opacity: 0, y: 50, scale: 0.95 }}
+              animate={
+                isInView
+                  ? { opacity: 1, y: 0, scale: 1 }
+                  : { opacity: 0, y: 50, scale: 0.95 }
+              }
+              transition={{
+                delay: index * 0.2,
+                duration: 0.8,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
               {/* Mockup frame */}
               <div className="glass rounded-3xl p-8 h-full relative overflow-hidden">
                 {/* Browser frame mockup */}
@@ -111,40 +88,12 @@ function TiltProductCard({ product, index, isInView }: { product: typeof product
                 </motion.a>
               </div>
 
-      {/* Hover glow effect */}
-      <motion.div
-        className={`absolute inset-0 bg-gradient-to-br ${product.gradient} opacity-0 group-hover:opacity-10 rounded-3xl blur-2xl -z-10`}
-        transition={{ duration: 0.3 }}
-      />
-    </motion.div>
-  );
-}
-
-export default function FeaturedProducts() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  return (
-    <section id="work" className="py-32 bg-gradient-to-b from-white to-charcoal/5 relative">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <motion.h2
-          className="text-6xl md:text-7xl font-bold text-charcoal mb-20 text-center"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          Digital Products We Built.
-        </motion.h2>
-
-        <div ref={ref} className="grid md:grid-cols-2 gap-12">
-          {products.map((product, index) => (
-            <TiltProductCard
-              key={index}
-              product={product}
-              index={index}
-              isInView={isInView}
-            />
+              {/* Hover glow effect */}
+              <motion.div
+                className={`absolute inset-0 bg-gradient-to-br ${product.gradient} opacity-0 group-hover:opacity-10 rounded-3xl blur-2xl -z-10`}
+                transition={{ duration: 0.3 }}
+              />
+            </motion.div>
           ))}
         </div>
       </div>
