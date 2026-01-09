@@ -2,11 +2,30 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
 
-const headline = "We Build Digital Empires for Local Businesses.";
-const words = headline.split(" ");
+const headline = "আপনার Business-কে Digital করার সেরা পার্টনার।";
+const subheadline = "We build premium Websites & ERPs for Arats, Shops, and Showrooms in Bangladesh.";
 
 export default function Hero() {
+  const [displayedText, setDisplayedText] = useState("");
+  const [isTyping, setIsTyping] = useState(true);
+
+  useEffect(() => {
+    let currentIndex = 0;
+    const typingInterval = setInterval(() => {
+      if (currentIndex < headline.length) {
+        setDisplayedText(headline.slice(0, currentIndex + 1));
+        currentIndex++;
+      } else {
+        setIsTyping(false);
+        clearInterval(typingInterval);
+      }
+    }, 50); // Adjust speed here (lower = faster)
+
+    return () => clearInterval(typingInterval);
+  }, []);
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white">
       {/* Animated gradient background */}
@@ -28,33 +47,21 @@ export default function Hero() {
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 text-center">
-        {/* Main headline with word-by-word reveal */}
+        {/* Main headline with typewriter effect */}
         <motion.h1
           className="text-6xl md:text-8xl lg:text-9xl font-bold text-charcoal mb-8 leading-tight"
-          initial="hidden"
-          animate="visible"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5 }}
         >
-          {words.map((word, index) => (
+          {displayedText}
+          {isTyping && (
             <motion.span
-              key={index}
-              className="inline-block mr-4"
-              variants={{
-                hidden: { opacity: 0, y: 50, rotateX: -90 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  rotateX: 0,
-                  transition: {
-                    delay: index * 0.1,
-                    duration: 0.8,
-                    ease: [0.22, 1, 0.36, 1],
-                  },
-                },
-              }}
-            >
-              {word}
-            </motion.span>
-          ))}
+              animate={{ opacity: [1, 0] }}
+              transition={{ duration: 0.8, repeat: Infinity, repeatType: "reverse" }}
+              className="inline-block w-1 h-[0.9em] bg-charcoal ml-2"
+            />
+          )}
         </motion.h1>
 
         {/* Subheadline */}
@@ -62,9 +69,9 @@ export default function Hero() {
           className="text-xl md:text-2xl text-charcoal/70 mb-12 max-w-3xl mx-auto"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: words.length * 0.1 + 0.3, duration: 0.8 }}
+          transition={{ delay: headline.length * 0.05 + 0.5, duration: 0.8 }}
         >
-          Transforming Arats, Shops, and Showrooms with premium technology.
+          {subheadline}
         </motion.p>
 
         {/* CTAs */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { Globe, Database, TrendingUp } from "lucide-react";
@@ -26,6 +26,80 @@ const services = [
   },
 ];
 
+function TiltCard({ index, isInView, service, Icon }: { index: number; isInView: boolean; service: typeof services[0]; Icon: any }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const mouseXSpring = useSpring(x, { stiffness: 500, damping: 100 });
+  const mouseYSpring = useSpring(y, { stiffness: 500, damping: 100 });
+
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["7.5deg", "-7.5deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-7.5deg", "7.5deg"]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const xPct = mouseX / width - 0.5;
+    const yPct = mouseY / height - 0.5;
+    x.set(xPct);
+    y.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      className="glass rounded-3xl p-8 h-full group cursor-pointer"
+      initial={{ opacity: 0, y: 50, rotateX: -15 }}
+      animate={
+        isInView
+          ? { opacity: 1, y: 0, rotateX: 0 }
+          : { opacity: 0, y: 50, rotateX: -15 }
+      }
+      transition={{
+        delay: index * 0.2,
+        duration: 0.8,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        rotateX,
+        rotateY,
+        transformStyle: "preserve-3d",
+      }}
+    >
+      <motion.div
+        className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${service.gradient} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}
+        whileHover={{ rotate: 360 }}
+        transition={{ duration: 0.6 }}
+      >
+        <Icon className="text-white" size={32} />
+      </motion.div>
+
+      <h3 className="text-2xl font-bold text-charcoal mb-4">{service.title}</h3>
+      <p className="text-charcoal/70 leading-relaxed">{service.description}</p>
+
+      <motion.div
+        className="mt-6 h-1 bg-gradient-to-r from-electric-blue to-emerald-green rounded-full"
+        initial={{ width: 0 }}
+        whileInView={{ width: "100%" }}
+        viewport={{ once: true }}
+        transition={{ delay: index * 0.2 + 0.5, duration: 0.8 }}
+      />
+    </motion.div>
+  );
+}
+
 export default function Services() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -47,47 +121,13 @@ export default function Services() {
           {services.map((service, index) => {
             const Icon = service.icon;
             return (
-              <motion.div
+              <TiltCard
                 key={index}
-                className="glass rounded-3xl p-8 h-full group cursor-pointer"
-                initial={{ opacity: 0, y: 50, rotateX: -15 }}
-                animate={
-                  isInView
-                    ? { opacity: 1, y: 0, rotateX: 0 }
-                    : { opacity: 0, y: 50, rotateX: -15 }
-                }
-                transition={{
-                  delay: index * 0.2,
-                  duration: 0.8,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                whileHover={{
-                  y: -10,
-                  rotateY: 5,
-                  rotateX: 5,
-                  transition: { duration: 0.3 },
-                }}
-                style={{ transformStyle: "preserve-3d" }}
-              >
-                <motion.div
-                  className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${service.gradient} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}
-                  whileHover={{ rotate: 360 }}
-                  transition={{ duration: 0.6 }}
-                >
-                  <Icon className="text-white" size={32} />
-                </motion.div>
-
-                <h3 className="text-2xl font-bold text-charcoal mb-4">{service.title}</h3>
-                <p className="text-charcoal/70 leading-relaxed">{service.description}</p>
-
-                <motion.div
-                  className="mt-6 h-1 bg-gradient-to-r from-electric-blue to-emerald-green rounded-full"
-                  initial={{ width: 0 }}
-                  whileInView={{ width: "100%" }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.2 + 0.5, duration: 0.8 }}
-                />
-              </motion.div>
+                index={index}
+                isInView={isInView}
+                service={service}
+                Icon={Icon}
+              />
             );
           })}
         </div>
