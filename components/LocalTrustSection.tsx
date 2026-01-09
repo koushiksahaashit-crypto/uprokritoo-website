@@ -23,20 +23,20 @@ export default function LocalTrustSection() {
           Why Local Businesses Trust Us
         </motion.h2>
 
-        <div className="flex flex-col md:flex-row gap-6 justify-center items-center max-w-4xl mx-auto">
+        <div className="flex flex-col md:flex-row gap-6 justify-center items-stretch max-w-5xl mx-auto">
           {trustPoints.map((point, index) => (
             <motion.div
               key={index}
-              className="flex items-center gap-3 glass rounded-2xl px-6 py-4 flex-1 min-w-[280px]"
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              className="flex items-center gap-3 glass rounded-2xl px-6 py-4 flex-1"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.15, duration: 0.6 }}
             >
               <div className="w-6 h-6 rounded-full bg-gradient-to-br from-electric-blue to-emerald-green flex items-center justify-center flex-shrink-0">
                 <Check className="text-white" size={16} />
               </div>
-              <p className="text-charcoal font-semibold text-lg">{point}</p>
+              <p className="text-charcoal font-semibold text-base md:text-lg text-center md:text-left">{point}</p>
             </motion.div>
           ))}
         </div>

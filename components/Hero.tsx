@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
 
 const headline = "আপনার Business-কে Digital করার সেরা পার্টনার।";
@@ -79,7 +79,7 @@ export default function Hero() {
           className="flex flex-col sm:flex-row gap-6 justify-center items-center"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: words.length * 0.1 + 0.5, duration: 0.8 }}
+          transition={{ delay: headline.length * 0.05 + 1, duration: 0.8 }}
         >
           <motion.a
             href="#work"
