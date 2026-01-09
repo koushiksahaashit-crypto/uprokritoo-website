@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 
 export default function WhatsAppButton() {
-  const whatsappNumber = "+8801234567890"; // Replace with actual WhatsApp number
+  const whatsappNumber = "+8801615636769";
   const whatsappMessage = encodeURIComponent("Hello! I'm interested in your services.");
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 
